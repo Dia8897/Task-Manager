@@ -23,6 +23,8 @@ const CONFIG = {
 // Application State
 const state = {
     currentFilter: 'all',
+    currentCategoryFilter: null,
+    searchQuery: '',
     tasks: []
 };
 
@@ -43,6 +45,8 @@ const elements = {
     
     // Dashboard
     logoutBtn: document.getElementById('logout-btn'),
+    greeting: document.getElementById('greeting'),
+    currentDate: document.getElementById('current-date'),
     
     // Task Form
     taskForm: document.getElementById('task-form'),
@@ -57,11 +61,24 @@ const elements = {
     totalTasks: document.getElementById('total-tasks'),
     inProgressTasks: document.getElementById('in-progress-tasks'),
     completedTasks: document.getElementById('completed-tasks'),
+    efficiencyRate: document.getElementById('efficiency-rate'),
     progressPercentage: document.getElementById('progress-percentage'),
     progressFill: document.getElementById('progress-fill'),
     
+    // Category Bars
+    categoryBars: {
+        work: { bar: document.getElementById('bar-work'), count: document.getElementById('count-work') },
+        personal: { bar: document.getElementById('bar-personal'), count: document.getElementById('count-personal') },
+        urgent: { bar: document.getElementById('bar-urgent'), count: document.getElementById('count-urgent') },
+        meeting: { bar: document.getElementById('bar-meeting'), count: document.getElementById('count-meeting') }
+    },
+    
     // Filters
     filterTabs: document.querySelectorAll('.filter-tab'),
+    categoryNavItems: document.querySelectorAll('[data-category-filter]'),
+    
+    // Search
+    searchInput: document.getElementById('search-input'),
     
     // Toast
     toastContainer: document.getElementById('toast-container')
@@ -125,6 +142,33 @@ function getStatusLabel(status) {
     return labels[status] || status;
 }
 
+/**
+ * Get appropriate greeting based on time of day
+ */
+function getGreeting() {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good Morning!';
+    if (hour < 17) return 'Good Afternoon!';
+    return 'Good Evening!';
+}
+
+/**
+ * Format current date
+ */
+function getFormattedDate() {
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    return new Date().toLocaleDateString('en-US', options);
+}
+
+/**
+ * Escape HTML to prevent XSS
+ */
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
 // ==========================================
 // TOAST NOTIFICATIONS
 // ==========================================
@@ -139,7 +183,8 @@ function showToast(message, type = 'info') {
     const icons = {
         success: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
         error: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
-        info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+        info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+        warning: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
     };
     
     toast.innerHTML = `
@@ -230,8 +275,17 @@ function handleLogout() {
 function showDashboard() {
     elements.loginContainer.classList.add('hidden');
     elements.dashboardContainer.classList.remove('hidden');
+    updateGreeting();
     loadTasks();
     updateStats();
+}
+
+/**
+ * Update greeting and date
+ */
+function updateGreeting() {
+    elements.greeting.textContent = getGreeting();
+    elements.currentDate.textContent = getFormattedDate();
 }
 
 // ==========================================
@@ -326,6 +380,14 @@ function toggleTaskStatus(taskId) {
     }
 }
 
+/**
+ * Handle search input
+ */
+function handleSearch(e) {
+    state.searchQuery = e.target.value.toLowerCase();
+    renderTasks();
+}
+
 // ==========================================
 // RENDERING
 // ==========================================
@@ -351,13 +413,29 @@ function renderTasks() {
 }
 
 /**
- * Get filtered tasks based on current filter
+ * Get filtered tasks based on current filter and search
  */
 function getFilteredTasks() {
-    if (state.currentFilter === 'all') {
-        return state.tasks;
+    let filtered = state.tasks;
+    
+    // Apply status filter
+    if (state.currentFilter !== 'all') {
+        filtered = filtered.filter(task => task.status === state.currentFilter);
     }
-    return state.tasks.filter(task => task.status === state.currentFilter);
+    
+    // Apply category filter
+    if (state.currentCategoryFilter) {
+        filtered = filtered.filter(task => task.category === state.currentCategoryFilter);
+    }
+    
+    // Apply search filter
+    if (state.searchQuery) {
+        filtered = filtered.filter(task => 
+            task.text.toLowerCase().includes(state.searchQuery)
+        );
+    }
+    
+    return filtered;
 }
 
 /**
@@ -367,22 +445,28 @@ function createTaskHTML(task) {
     const checkIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
     
     return `
-        <li class="task-item ${task.status === 'completed' ? 'completed' : ''}" data-id="${task.id}" data-status="${task.status}">
-            <div class="task-status" data-id="${task.id}" title="Click to change status">
+        <div class="task-card ${task.status === 'completed' ? 'completed' : ''}" data-id="${task.id}" data-status="${task.status}" data-category="${task.category}">
+            <div class="task-status-indicator" data-id="${task.id}" title="Click to change status">
                 ${checkIcon}
             </div>
             <div class="task-content">
-                <div class="task-header">
-                    <span class="task-category" data-category="${task.category}">${getCategoryLabel(task.category)}</span>
+                <div class="task-badges">
+                    <span class="task-category-badge" data-category="${task.category}">${getCategoryLabel(task.category)}</span>
                     <span class="task-status-badge" data-status="${task.status}">${getStatusLabel(task.status)}</span>
                 </div>
                 <p class="task-text">${escapeHtml(task.text)}</p>
                 <div class="task-meta">
-                    <span>${formatDate(task.createdAt)}</span>
+                    <span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        ${formatDate(task.createdAt)}
+                    </span>
                 </div>
             </div>
             <div class="task-actions">
-                <div class="status-dropdown">
+                <div class="status-select-wrapper">
                     <select class="status-select" data-id="${task.id}" aria-label="Change task status">
                         <option value="todo" ${task.status === 'todo' ? 'selected' : ''}>To Do</option>
                         <option value="in-progress" ${task.status === 'in-progress' ? 'selected' : ''}>In Progress</option>
@@ -396,17 +480,8 @@ function createTaskHTML(task) {
                     </svg>
                 </button>
             </div>
-        </li>
+        </div>
     `;
-}
-
-/**
- * Escape HTML to prevent XSS
- */
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
 }
 
 /**
@@ -414,7 +489,7 @@ function escapeHtml(text) {
  */
 function attachTaskEventListeners() {
     // Status circle click
-    document.querySelectorAll('.task-status').forEach(btn => {
+    document.querySelectorAll('.task-status-indicator').forEach(btn => {
         btn.addEventListener('click', () => toggleTaskStatus(btn.dataset.id));
     });
     
@@ -448,31 +523,54 @@ function updateStats() {
     animateNumber(elements.totalTasks, total);
     animateNumber(elements.inProgressTasks, inProgress);
     animateNumber(elements.completedTasks, completed);
+    animateNumber(elements.efficiencyRate, percentage, '%');
     
     // Update progress bar
     elements.progressPercentage.textContent = `${percentage}%`;
     elements.progressFill.style.width = `${percentage}%`;
+    
+    // Update category breakdown
+    updateCategoryStats();
+}
+
+/**
+ * Update category statistics
+ */
+function updateCategoryStats() {
+    const categories = ['work', 'personal', 'urgent', 'meeting'];
+    const total = state.tasks.length || 1; // Avoid division by zero
+    
+    categories.forEach(cat => {
+        const count = state.tasks.filter(t => t.category === cat).length;
+        const percentage = (count / total) * 100;
+        
+        const barEl = elements.categoryBars[cat].bar;
+        const countEl = elements.categoryBars[cat].count;
+        
+        if (barEl) barEl.style.width = `${percentage}%`;
+        if (countEl) countEl.textContent = count;
+    });
 }
 
 /**
  * Animate number change
  */
-function animateNumber(element, targetValue) {
+function animateNumber(element, targetValue, suffix = '') {
     const currentValue = parseInt(element.textContent) || 0;
     if (currentValue === targetValue) return;
     
     const diff = targetValue - currentValue;
-    const steps = Math.min(Math.abs(diff), 10);
+    const steps = Math.min(Math.abs(diff), 15);
     const stepValue = diff / steps;
     let step = 0;
     
     function update() {
         step++;
         if (step >= steps) {
-            element.textContent = targetValue;
+            element.textContent = targetValue + suffix;
             return;
         }
-        element.textContent = Math.round(currentValue + stepValue * step);
+        element.textContent = Math.round(currentValue + stepValue * step) + suffix;
         requestAnimationFrame(update);
     }
     
@@ -497,6 +595,24 @@ function handleFilterClick(e) {
     renderTasks();
 }
 
+/**
+ * Handle category filter click
+ */
+function handleCategoryFilterClick(e) {
+    const category = e.currentTarget.dataset.categoryFilter;
+    
+    if (state.currentCategoryFilter === category) {
+        state.currentCategoryFilter = null;
+        e.currentTarget.classList.remove('active');
+    } else {
+        state.currentCategoryFilter = category;
+        elements.categoryNavItems.forEach(item => item.classList.remove('active'));
+        e.currentTarget.classList.add('active');
+    }
+    
+    renderTasks();
+}
+
 // ==========================================
 // EVENT LISTENERS
 // ==========================================
@@ -511,9 +627,25 @@ function initEventListeners() {
     // Add task
     elements.taskForm.addEventListener('submit', handleAddTask);
     
-    // Filters
+    // Status filters
     elements.filterTabs.forEach(tab => {
         tab.addEventListener('click', handleFilterClick);
+    });
+    
+    // Category filters
+    elements.categoryNavItems.forEach(item => {
+        item.addEventListener('click', handleCategoryFilterClick);
+    });
+    
+    // Search
+    elements.searchInput.addEventListener('input', handleSearch);
+    
+    // Nav items visual feedback
+    document.querySelectorAll('.nav-item:not([data-category-filter])').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            this.classList.add('active');
+        });
     });
 }
 
