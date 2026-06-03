@@ -1,11 +1,3 @@
-/* ==========================================
-   TASKFLOW - PROFESSIONAL TASK MANAGER
-   Complete JavaScript Implementation
-   ========================================== */
-
-// ==========================================
-// CONFIGURATION & STATE
-// ==========================================
 
 const CONFIG = {
     credentials: {
@@ -28,10 +20,8 @@ const state = {
     tasks: []
 };
 
-// ==========================================
-// DOM ELEMENTS
-// ==========================================
 
+// DOM elements
 const elements = {
     // Containers
     loginContainer: document.getElementById('login-container'),
@@ -76,6 +66,9 @@ const elements = {
     // Filters
     filterTabs: document.querySelectorAll('.filter-tab'),
     categoryNavItems: document.querySelectorAll('[data-category-filter]'),
+    userAvatar: document.getElementById('user-avatar'),
+    profileModal: document.getElementById('profile-modal'),
+    closeProfileBtn: document.getElementById('close-profile'),
     
     // Search
     searchInput: document.getElementById('search-input'),
@@ -84,20 +77,11 @@ const elements = {
     toastContainer: document.getElementById('toast-container')
 };
 
-// ==========================================
-// UTILITY FUNCTIONS
-// ==========================================
 
-/**
- * Generate a unique ID for tasks
- */
 function generateId() {
     return Date.now().toString(36) + Math.random().toString(36).substr(2);
 }
 
-/**
- * Format date to readable string
- */
 function formatDate(dateString) {
     const date = new Date(dateString);
     const now = new Date();
@@ -117,22 +101,18 @@ function formatDate(dateString) {
     });
 }
 
-/**
- * Get category label with emoji
- */
+
 function getCategoryLabel(category) {
     const categories = {
-        'work': '💼 Work',
-        'personal': '👤 Personal',
-        'urgent': '🔥 Urgent',
-        'meeting': '📅 Meeting'
+        'work': 'Work',
+        'personal': 'Personal',
+        'urgent': 'Urgent',
+        'meeting': 'Meeting'
     };
     return categories[category] || category;
 }
 
-/**
- * Get status label
- */
+
 function getStatusLabel(status) {
     const labels = {
         'todo': 'To Do',
@@ -142,9 +122,7 @@ function getStatusLabel(status) {
     return labels[status] || status;
 }
 
-/**
- * Get appropriate greeting based on time of day
- */
+
 function getGreeting() {
     const hour = new Date().getHours();
     if (hour < 12) return 'Good Morning!';
@@ -152,30 +130,17 @@ function getGreeting() {
     return 'Good Evening!';
 }
 
-/**
- * Format current date
- */
 function getFormattedDate() {
     const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     return new Date().toLocaleDateString('en-US', options);
 }
 
-/**
- * Escape HTML to prevent XSS
- */
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
 }
 
-// ==========================================
-// TOAST NOTIFICATIONS
-// ==========================================
-
-/**
- * Show a toast notification
- */
 function showToast(message, type = 'info') {
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
@@ -201,23 +166,74 @@ function showToast(message, type = 'info') {
     }, 3000);
 }
 
-// ==========================================
-// AUTHENTICATION
-// ==========================================
 
-/**
- * Check if user is already logged in
- */
-function checkLoginStatus() {
-    const isLoggedIn = localStorage.getItem(CONFIG.storageKeys.isLoggedIn);
-    if (isLoggedIn === 'true') {
-        showDashboard();
-    }
+function initEventListeners() {
+    // Login
+    elements.loginForm.addEventListener('submit', handleLogin);
+    
+    // Logout
+    elements.logoutBtn.addEventListener('click', handleLogout);
+    
+    // Add task
+    elements.taskForm.addEventListener('submit', handleAddTask);
+    
+    // Status filters
+    elements.filterTabs.forEach(tab => {
+        tab.addEventListener('click', handleFilterClick);
+    });
+    
+    // Profile Modal
+    elements.userAvatar.addEventListener('click', () => {
+        elements.profileModal.classList.remove('hidden');
+    });
+    elements.closeProfileBtn.addEventListener('click', () => {
+        elements.profileModal.classList.add('hidden');
+    });
+
+    // Search
+    elements.searchInput.addEventListener('input', handleSearch);
+    
+    // Nav items click handlers
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function() {
+            
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+           
+            this.classList.add('active');
+            
+         
+            const itemText = this.textContent.trim();
+            
+            if (itemText.includes('Dashboard')) {
+                state.currentFilter = 'all';
+                state.currentCategoryFilter = null;
+                updateFilterTabsUI('all');
+                showDashboard();
+            } else if (itemText.includes('My Tasks')) {
+                state.currentFilter = 'all';
+                state.currentCategoryFilter = null;
+                updateFilterTabsUI('all');
+                renderTasks();
+               
+                elements.taskList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else if (itemText.includes('Categories') && !this.dataset.categoryFilter) {
+             
+                document.querySelector('.category-breakdown').scrollIntoView({ behavior: 'smooth' });
+            } else if (this.dataset.categoryFilter) {
+                handleCategoryFilterClick({ currentTarget: this });
+            }
+        });
+    });
 }
 
-/**
- * Handle login form submission
- */
+
+function updateFilterTabsUI(filterValue) {
+    elements.filterTabs.forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.filter === filterValue);
+    });
+}
+
+
 function handleLogin(e) {
     e.preventDefault();
     
@@ -226,41 +242,36 @@ function handleLogin(e) {
     
     if (email === CONFIG.credentials.email && password === CONFIG.credentials.password) {
         localStorage.setItem(CONFIG.storageKeys.isLoggedIn, 'true');
-        hideError();
         showDashboard();
         clearLoginForm();
+        hideError();
         showToast('Welcome back!', 'success');
     } else {
-        showError();
-        showToast('Invalid credentials', 'error');
+        elements.errorMessage.classList.remove('hidden');
+        showToast('Invalid email or password', 'error');
     }
 }
 
-/**
- * Show error message
- */
-function showError() {
-    elements.errorMessage.classList.remove('hidden');
+
+function checkLoginStatus() {
+    const isLoggedIn = localStorage.getItem(CONFIG.storageKeys.isLoggedIn);
+    if (isLoggedIn === 'true') {
+        showDashboard();
+    }
 }
 
-/**
- * Hide error message
- */
+
 function hideError() {
     elements.errorMessage.classList.add('hidden');
 }
 
-/**
- * Clear login form
- */
+
 function clearLoginForm() {
     elements.emailInput.value = '';
     elements.passwordInput.value = '';
 }
 
-/**
- * Handle logout
- */
+
 function handleLogout() {
     localStorage.removeItem(CONFIG.storageKeys.isLoggedIn);
     elements.dashboardContainer.classList.add('hidden');
@@ -269,9 +280,7 @@ function handleLogout() {
     showToast('Logged out successfully', 'info');
 }
 
-/**
- * Show dashboard
- */
+
 function showDashboard() {
     elements.loginContainer.classList.add('hidden');
     elements.dashboardContainer.classList.remove('hidden');
@@ -280,37 +289,25 @@ function showDashboard() {
     updateStats();
 }
 
-/**
- * Update greeting and date
- */
+
 function updateGreeting() {
     elements.greeting.textContent = getGreeting();
     elements.currentDate.textContent = getFormattedDate();
 }
 
-// ==========================================
-// TASK MANAGEMENT
-// ==========================================
 
-/**
- * Load tasks from localStorage
- */
 function loadTasks() {
     const tasksJSON = localStorage.getItem(CONFIG.storageKeys.tasks);
     state.tasks = tasksJSON ? JSON.parse(tasksJSON) : [];
     renderTasks();
 }
 
-/**
- * Save tasks to localStorage
- */
+
 function saveTasks() {
     localStorage.setItem(CONFIG.storageKeys.tasks, JSON.stringify(state.tasks));
 }
 
-/**
- * Handle task form submission
- */
+
 function handleAddTask(e) {
     e.preventDefault();
     
@@ -339,9 +336,6 @@ function handleAddTask(e) {
     showToast('Task added successfully!', 'success');
 }
 
-/**
- * Delete a task
- */
 function deleteTask(taskId) {
     state.tasks = state.tasks.filter(task => task.id !== taskId);
     saveTasks();
@@ -350,9 +344,7 @@ function deleteTask(taskId) {
     showToast('Task deleted', 'info');
 }
 
-/**
- * Update task status
- */
+
 function updateTaskStatus(taskId, newStatus) {
     const task = state.tasks.find(task => task.id === taskId);
     if (task) {
@@ -368,9 +360,7 @@ function updateTaskStatus(taskId, newStatus) {
     }
 }
 
-/**
- * Toggle task status on status circle click
- */
+
 function toggleTaskStatus(taskId) {
     const task = state.tasks.find(task => task.id === taskId);
     if (task) {
@@ -380,21 +370,13 @@ function toggleTaskStatus(taskId) {
     }
 }
 
-/**
- * Handle search input
- */
+
 function handleSearch(e) {
     state.searchQuery = e.target.value.toLowerCase();
     renderTasks();
 }
 
-// ==========================================
-// RENDERING
-// ==========================================
 
-/**
- * Render all tasks
- */
 function renderTasks() {
     const filteredTasks = getFilteredTasks();
     
@@ -408,27 +390,25 @@ function renderTasks() {
     
     elements.taskList.innerHTML = filteredTasks.map(task => createTaskHTML(task)).join('');
     
-    // Add event listeners
+    
     attachTaskEventListeners();
 }
 
-/**
- * Get filtered tasks based on current filter and search
- */
+
 function getFilteredTasks() {
     let filtered = state.tasks;
     
-    // Apply status filter
+    
     if (state.currentFilter !== 'all') {
         filtered = filtered.filter(task => task.status === state.currentFilter);
     }
     
-    // Apply category filter
+  
     if (state.currentCategoryFilter) {
         filtered = filtered.filter(task => task.category === state.currentCategoryFilter);
     }
     
-    // Apply search filter
+    
     if (state.searchQuery) {
         filtered = filtered.filter(task => 
             task.text.toLowerCase().includes(state.searchQuery)
@@ -438,9 +418,7 @@ function getFilteredTasks() {
     return filtered;
 }
 
-/**
- * Create HTML for a single task
- */
+
 function createTaskHTML(task) {
     const checkIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
     
@@ -484,21 +462,19 @@ function createTaskHTML(task) {
     `;
 }
 
-/**
- * Attach event listeners to task elements
- */
+
 function attachTaskEventListeners() {
-    // Status circle click
+    
     document.querySelectorAll('.task-status-indicator').forEach(btn => {
         btn.addEventListener('click', () => toggleTaskStatus(btn.dataset.id));
     });
     
-    // Delete button click
+    
     document.querySelectorAll('.task-action-btn.delete').forEach(btn => {
         btn.addEventListener('click', () => deleteTask(btn.dataset.id));
     });
     
-    // Status dropdown change
+    
     document.querySelectorAll('.status-select').forEach(select => {
         select.addEventListener('change', (e) => {
             updateTaskStatus(e.target.dataset.id, e.target.value);
@@ -506,36 +482,28 @@ function attachTaskEventListeners() {
     });
 }
 
-// ==========================================
-// STATISTICS
-// ==========================================
 
-/**
- * Update statistics display
- */
 function updateStats() {
     const total = state.tasks.length;
     const completed = state.tasks.filter(t => t.status === 'completed').length;
     const inProgress = state.tasks.filter(t => t.status === 'in-progress').length;
     const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
     
-    // Animate number updates
+    
     animateNumber(elements.totalTasks, total);
     animateNumber(elements.inProgressTasks, inProgress);
     animateNumber(elements.completedTasks, completed);
     animateNumber(elements.efficiencyRate, percentage, '%');
     
-    // Update progress bar
+   
     elements.progressPercentage.textContent = `${percentage}%`;
     elements.progressFill.style.width = `${percentage}%`;
     
-    // Update category breakdown
+    
     updateCategoryStats();
 }
 
-/**
- * Update category statistics
- */
+
 function updateCategoryStats() {
     const categories = ['work', 'personal', 'urgent', 'meeting'];
     const total = state.tasks.length || 1; // Avoid division by zero
@@ -552,9 +520,7 @@ function updateCategoryStats() {
     });
 }
 
-/**
- * Animate number change
- */
+
 function animateNumber(element, targetValue, suffix = '') {
     const currentValue = parseInt(element.textContent) || 0;
     if (currentValue === targetValue) return;
@@ -577,16 +543,11 @@ function animateNumber(element, targetValue, suffix = '') {
     requestAnimationFrame(update);
 }
 
-// ==========================================
-// FILTERS
-// ==========================================
 
-/**
- * Handle filter tab click
- */
 function handleFilterClick(e) {
     const filter = e.currentTarget.dataset.filter;
     state.currentFilter = filter;
+    state.currentCategoryFilter = null;
     
     // Update active state
     elements.filterTabs.forEach(tab => tab.classList.remove('active'));
@@ -595,9 +556,7 @@ function handleFilterClick(e) {
     renderTasks();
 }
 
-/**
- * Handle category filter click
- */
+
 function handleCategoryFilterClick(e) {
     const category = e.currentTarget.dataset.categoryFilter;
     
@@ -613,50 +572,11 @@ function handleCategoryFilterClick(e) {
     renderTasks();
 }
 
-// ==========================================
-// EVENT LISTENERS
-// ==========================================
 
-function initEventListeners() {
-    // Login
-    elements.loginForm.addEventListener('submit', handleLogin);
-    
-    // Logout
-    elements.logoutBtn.addEventListener('click', handleLogout);
-    
-    // Add task
-    elements.taskForm.addEventListener('submit', handleAddTask);
-    
-    // Status filters
-    elements.filterTabs.forEach(tab => {
-        tab.addEventListener('click', handleFilterClick);
-    });
-    
-    // Category filters
-    elements.categoryNavItems.forEach(item => {
-        item.addEventListener('click', handleCategoryFilterClick);
-    });
-    
-    // Search
-    elements.searchInput.addEventListener('input', handleSearch);
-    
-    // Nav items visual feedback
-    document.querySelectorAll('.nav-item:not([data-category-filter])').forEach(item => {
-        item.addEventListener('click', function() {
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            this.classList.add('active');
-        });
-    });
-}
-
-// ==========================================
-// INITIALIZATION
-// ==========================================
 
 function init() {
     initEventListeners();
-    checkLoginStatus();
 }
 
-// Start the application
+
 document.addEventListener('DOMContentLoaded', init);

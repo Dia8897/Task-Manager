@@ -2,19 +2,27 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- character encoding of the page -->
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- controls how the page will behave on diff screens -->
+     <!-- device-width => match the device size -->
+      <!-- initial scale = 1.0 => 100% -->
+
     <title>TaskFlow - Professional Task Manager</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <!-- LOGIN SCREEN -->
+    <!-- LOGIN -->
     <div id="login-container" class="view">
+        <!-- entire screen area -->
         <div class="login-wrapper">
             <!-- Brand Side -->
             <div class="login-brand">
                 <div class="logo">
                     <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                        <!-- viewBox = "minX minY width height" -->
                         <rect width="48" height="48" rx="12" fill="white" fill-opacity="0.2"/>
                         <path d="M16 24L22 30L32 18" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
@@ -102,7 +110,7 @@
         </div>
     </div>
 
-    <!-- PRIVATE DASHBOARD -->
+    <!-- DASHBOARD -->
     <div id="dashboard-container" class="view hidden">
         <!-- Sidebar -->
         <aside class="sidebar">
@@ -181,20 +189,20 @@
             </div>
         </aside>
 
-        <!-- Main Content -->
+       <!-- main -->
         <main class="main-content">
-            <!-- Top Bar -->
+            
             <div class="top-bar">
                 <div>
                     <h2 id="greeting">Good Morning!</h2>
                     <p class="date" id="current-date"></p>
                 </div>
                 <div class="top-bar-actions">
-                    <div class="user-avatar">A</div>
+                    <div id="user-avatar" class="user-avatar" style="cursor: pointer;">A</div>
                 </div>
             </div>
 
-            <!-- Statistics Grid -->
+           
             <section class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-icon stat-icon-total">
@@ -250,7 +258,7 @@
                 </div>
             </section>
 
-            <!-- Progress Card -->
+           
             <section class="progress-card">
                 <div class="progress-header">
                     <h3>Task Completion Progress</h3>
@@ -261,7 +269,7 @@
                 </div>
             </section>
 
-            <!-- Category Breakdown -->
+            
             <section class="category-breakdown">
                 <h3>Tasks by Category</h3>
                 <div class="category-bars">
@@ -304,7 +312,7 @@
                 </div>
             </section>
 
-            <!-- Add Task Section -->
+          
             <section class="add-task-card">
                 <h3>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -320,10 +328,10 @@
                     </div>
                     <div class="form-group category-field">
                         <select id="task-category">
-                            <option value="work">💼 Work</option>
-                            <option value="personal">👤 Personal</option>
-                            <option value="urgent">🔥 Urgent</option>
-                            <option value="meeting">📅 Meeting</option>
+                            <option value="work"> Work</option>
+                            <option value="personal"> Personal</option>
+                            <option value="urgent"> Urgent</option>
+                            <option value="meeting"> Meeting</option>
                         </select>
                     </div>
                     <button type="submit" class="btn btn-primary">
@@ -336,7 +344,7 @@
                 </form>
             </section>
 
-            <!-- Filter & Search Bar -->
+           
             <section class="filter-bar">
                 <div class="filter-tabs">
                     <button class="filter-tab active" data-filter="all">
@@ -378,7 +386,7 @@
                 </div>
             </section>
 
-            <!-- Task List -->
+            
             <section class="tasks-section">
                 <div id="task-list" class="tasks-container"></div>
                 
@@ -409,7 +417,31 @@
         </main>
     </div>
 
-    <!-- Toast Notification Container -->
+  
+    <div id="profile-modal" class="modal-overlay hidden">
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="user-avatar-large">A</div>
+                <h3>Admin User</h3>
+                <p>System Administrator</p>
+            </div>
+            <div class="profile-body">
+                <div class="profile-info-item">
+                    <span class="info-label">Email</span>
+                    <span class="info-value">admin@test.com</span>
+                </div>
+                <div class="profile-info-item">
+                    <span class="info-label">Member Since</span>
+                    <span class="info-value">October 2023</span>
+                </div>
+            </div>
+            <div class="profile-footer">
+                <button id="close-profile" class="btn btn-primary btn-full">Close Profile</button>
+            </div>
+        </div>
+    </div>
+
+  
     <div id="toast-container" class="toast-container"></div>
 
     <script src="script.js"></script>

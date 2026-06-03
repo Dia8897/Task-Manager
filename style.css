@@ -1,11 +1,4 @@
-/* ==========================================
-   TASKFLOW - PROFESSIONAL TASK MANAGER
-   Modern Full-Page Design System
-   ========================================== */
 
-/* ==========================================
-   CSS VARIABLES - Design System
-   ========================================== */
 :root {
     /* Primary Colors */
     --primary: #2563eb;
@@ -85,14 +78,10 @@
     --header-height: 70px;
 }
 
-/* ==========================================
-   IMPORT GOOGLE FONTS
-   ========================================== */
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
-/* ==========================================
-   RESET & BASE
-   ========================================== */
+
 *, *::before, *::after {
     margin: 0;
     padding: 0;
@@ -115,7 +104,7 @@ body {
     overflow-x: hidden;
 }
 
-/* Subtle animated background */
+
 body::before {
     content: '';
     position: fixed;
@@ -131,9 +120,6 @@ body::before {
     z-index: 0;
 }
 
-/* ==========================================
-   UTILITY CLASSES
-   ========================================== */
 .hidden {
     display: none !important;
 }
@@ -175,9 +161,7 @@ body::before {
     75% { transform: translateX(5px); }
 }
 
-/* ==========================================
-   BUTTONS
-   ========================================== */
+
 .btn {
     display: inline-flex;
     align-items: center;
@@ -253,9 +237,7 @@ body::before {
     border-radius: var(--radius-md);
 }
 
-/* ==========================================
-   LOGIN SCREEN - Full Page Design
-   ========================================== */
+
 #login-container {
     display: flex;
     align-items: center;
@@ -265,7 +247,7 @@ body::before {
     position: relative;
 }
 
-/* Decorative elements */
+
 #login-container::before,
 #login-container::after {
     content: '';
@@ -383,7 +365,7 @@ body::before {
     margin-bottom: var(--space-xl);
 }
 
-/* Form Styles */
+
 .form-group {
     margin-bottom: var(--space-md);
 }
@@ -439,7 +421,7 @@ body::before {
     color: var(--gray-400);
 }
 
-/* Error Message */
+
 .error-message {
     display: flex;
     align-items: center;
@@ -467,16 +449,14 @@ body::before {
     font-size: var(--font-small);
 }
 
-/* ==========================================
-   DASHBOARD - Full Page Layout
-   ========================================== */
+
 #dashboard-container {
     display: flex;
     min-height: 100vh;
     position: relative;
 }
 
-/* Sidebar */
+
 .sidebar {
     width: var(--sidebar-width);
     background: white;
@@ -570,7 +550,7 @@ body::before {
     border-top: 1px solid var(--gray-200);
 }
 
-/* Main Content */
+
 .main-content {
     flex: 1;
     margin-left: var(--sidebar-width);
@@ -578,7 +558,7 @@ body::before {
     position: relative;
 }
 
-/* Top Bar */
+
 .top-bar {
     display: flex;
     justify-content: space-between;
@@ -616,9 +596,7 @@ body::before {
     font-size: var(--font-body);
 }
 
-/* ==========================================
-   STATISTICS CARDS
-   ========================================== */
+
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -708,9 +686,6 @@ body::before {
     font-weight: 500;
 }
 
-/* ==========================================
-   PROGRESS SECTION
-   ========================================== */
 .progress-card {
     background: white;
     border-radius: var(--radius-lg);
@@ -770,9 +745,7 @@ body::before {
     100% { transform: translateX(100%); }
 }
 
-/* ==========================================
-   ADD TASK SECTION
-   ========================================== */
+
 .add-task-card {
     background: white;
     border-radius: var(--radius-lg);
@@ -843,9 +816,7 @@ body::before {
     padding: 0 var(--space-xl);
 }
 
-/* ==========================================
-   FILTER BAR
-   ========================================== */
+
 .filter-bar {
     display: flex;
     justify-content: space-between;
@@ -918,9 +889,7 @@ body::before {
     color: var(--gray-400);
 }
 
-/* ==========================================
-   TASK LIST
-   ========================================== */
+
 .tasks-container {
     display: flex;
     flex-direction: column;
@@ -955,7 +924,7 @@ body::before {
     color: var(--gray-400);
 }
 
-/* Task Status Indicator */
+
 .task-status-indicator {
     width: 28px;
     height: 28px;
@@ -997,7 +966,7 @@ body::before {
     opacity: 1;
 }
 
-/* Task Content */
+
 .task-content {
     flex: 1;
     min-width: 0;
@@ -1087,7 +1056,7 @@ body::before {
     gap: 4px;
 }
 
-/* Task Actions */
+
 .task-actions {
     display: flex;
     align-items: center;
@@ -1134,9 +1103,7 @@ body::before {
     background-position: right 6px center;
 }
 
-/* ==========================================
-   EMPTY STATE
-   ========================================== */
+
 .empty-state {
     text-align: center;
     padding: var(--space-3xl) var(--space-lg);
@@ -1164,9 +1131,6 @@ body::before {
     line-height: 1.6;
 }
 
-/* ==========================================
-   TOAST NOTIFICATIONS
-   ========================================== */
 .toast-container {
     position: fixed;
     bottom: var(--space-lg);
@@ -1219,9 +1183,7 @@ body::before {
     font-weight: 500;
 }
 
-/* ==========================================
-   CATEGORY STATS
-   ========================================== */
+
 .category-breakdown {
     background: white;
     border-radius: var(--radius-lg);
@@ -1286,9 +1248,7 @@ body::before {
     color: var(--gray-700);
 }
 
-/* ==========================================
-   RESPONSIVE DESIGN
-   ========================================== */
+
 @media (max-width: 1024px) {
     .login-wrapper {
         grid-template-columns: 1fr;
@@ -1390,9 +1350,81 @@ body::before {
     }
 }
 
-/* ==========================================
-   ACCESSIBILITY
-   ========================================== */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    animation: fadeIn var(--transition-fast);
+}
+
+.profile-card {
+    background: white;
+    width: 100%;
+    max-width: 400px;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-2xl);
+    overflow: hidden;
+    animation: scaleIn var(--transition-normal);
+}
+
+.profile-header {
+    background: var(--primary-gradient);
+    padding: var(--space-xl);
+    text-align: center;
+    color: white;
+}
+
+.user-avatar-large {
+    width: 80px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 auto var(--space-md);
+    border: 4px solid rgba(255, 255, 255, 0.3);
+}
+
+.profile-body {
+    padding: var(--space-xl);
+}
+
+.profile-info-item {
+    margin-bottom: var(--space-md);
+    display: flex;
+    flex-direction: column;
+}
+
+.info-label {
+    font-size: var(--font-xs);
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.info-value {
+    font-size: var(--font-body);
+    color: var(--gray-800);
+    font-weight: 500;
+}
+
+.profile-footer {
+    padding: 0 var(--space-xl) var(--space-xl);
+}
+
+
 :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
@@ -1415,9 +1447,7 @@ body::before {
     }
 }
 
-/* ==========================================
-   SCROLLBAR STYLING
-   ========================================== */
+
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
